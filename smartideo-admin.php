@@ -1,147 +1,81 @@
 <?php
-class smartideo_admin{
-    public function __construct(){
-        if(!current_user_can('update_core')){
-            echo '<p>没有权限！</p>';
-            return false;
+
+class smartideo_admin
+{
+    public function __construct()
+    {
+        if (!current_user_can('update_core')) {
+            echo '<p>' . esc_html(Typembed_Messages::text('permission_denied', null)) . '</p>';
+            return;
         }
-        if(isset($_POST['smartideo_submit']) && $_POST['smartideo_submit'] == '保存'){
-            if(!wp_verify_nonce($_POST['nonce'])){
-                echo '<p>保存失败，请重试！</p>';
-                return false;
+
+        $stored = get_option('smartideo_option');
+        $stored = is_array($stored) ? $stored : array();
+        $fields = Typembed_Settings::localizedFields(null);
+        $current = Typembed_Settings::normalize($stored, 'wordpress');
+        if (isset($_POST['smartideo_submit']) && $_POST['smartideo_submit'] === '1') {
+            if (empty($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'])) {
+                echo '<p>' . esc_html(Typembed_Messages::text('save_retry', null)) . '</p>';
+                return;
             }
-            $param = array('smartideo_code', 'width', 'height', 'width_mobile', 'height_mobile', 'response', 'tips_status', 'tips_content', 'tips_content_mobile', 'youtube_nocookie', 'jump_play');
-            $option = get_option('smartideo_option');
-            if(!is_array($option)){
-                $option = array();
-            }
-            foreach($_POST as $key => $val){
-                if(in_array($key, $param)){
-                    $option[$key] = sanitize_text_field($val);
+
+            $changed = array();
+            foreach ($fields as $key => $field) {
+                if ($key === 'source_providers' || !isset($_POST[$key]) || !is_string($_POST[$key])) {
+                    continue;
+                }
+                $value = stripslashes($_POST[$key]);
+                if ($key !== 'tips_content' && $key !== 'tips_content_mobile') {
+                    $value = sanitize_text_field($value);
+                }
+                if ($field[2] === null || array_key_exists($value, $field[2])) {
+                    $changed[$key] = $value;
                 }
             }
-            update_option('smartideo_option', $option);
-        }
-        $option = (array)get_option('smartideo_option');
-        $option['width'] = isset($option['width']) && $option['width'] > 0 ? $option['width'] : '100%';
-        $option['height'] = isset($option['height']) && $option['height'] > 0 ? $option['height'] : '400px';
-        $option['width_mobile'] = isset($option['width_mobile']) && $option['width_mobile'] > 0 ? $option['width_mobile'] : '100%';
-        $option['height_mobile'] = isset($option['height_mobile']) && $option['height_mobile'] > 0 ? $option['height_mobile'] : '200px';
+            $source = Typembed_Settings::submittedSourceProviders($_POST);
+            if ($source !== null) {
+                $changed['source_providers'] = $source;
+            }
 
-        $nonce = wp_create_nonce();
-        echo '<h2>Smartideo 设置</h2>';
-        echo '<form action="" method="post">
-            <input type="hidden" name="nonce" value="' . $nonce . '" />
-            <table class="form-table">
-                <tr valign="top">
-                    <th scope="row">播放器尺寸</th>
-                    <td>
-                        <fieldset>
-                            <p>
-                                <label>
-                                    <input name="response" type="radio" value="1" class="tog" ' . (isset($option['response']) && $option['response'] == 1 ? 'checked="checked"' : '') . '> 响应式（推荐）
-                                </label>
-                            </p>
-                            <p>
-                                <label>
-                                    <input name="response" type="radio" value="0" class="tog" ' . (isset($option['response']) && $option['response'] != 1 ? 'checked="checked"' : '') . '> 固定大小（下方设置，宽 x 高）
-                                </label>
-                            </p>
-                        <ul>
-                            <li>
-                                电脑端：
-                                <label><input type="text" class="small-text" name="width" value="' . esc_html($option['width']) . '" /></label> x
-                                <label><input type="text" class="small-text" name="height" value="' . esc_html($option['height']) . '" /></label>
-                            </li>
-                            <li>
-                                移动端：
-                                <label><input type="text" class="small-text" name="width_mobile" value="' . esc_html($option['width_mobile']) . '" /></label> x
-                                <label><input type="text" class="small-text" name="height_mobile" value="' . esc_html($option['height_mobile']) . '" /></label>
-                            </li>
-                        </ul>
-                        </fieldset>
-                    </td>
-                </tr>
-                <tr valign="top">
-                    <th scope="row">贴士</th>
-                    <td>
-                        <fieldset>
-                            <p>
-                                <label title="开启">
-                                    <input type="radio" name="tips_status" value="1" ' . (isset($option['tips_status']) && $option['tips_status'] == 1 ? 'checked="checked"' : '') . '/>
-                                    <span>开启</span>
-                                </label>
-                            </p>
-                            <p>
-                                <label title="关闭">
-                                    <input type="radio" name="tips_status" value="0" ' . (isset($option['tips_status']) && $option['tips_status'] != 1 ? 'checked="checked"' : '') . '/>
-                                    <span>关闭（默认）</span>
-                                </label>
-                            </p>
-                            <ul>
-                                <li>
-                                    电脑端：
-                                    <label><input type="text" class="regular-text code" name="tips_content" value="' . (isset($option['tips_status']) ? $option['tips_content'] : '') . '" /></label>
-                                    <br />
-                                    <p class="description">如：如果视频无法播放，点击这里试试</p>
-                                </li>
-                                <li>
-                                    移动端：
-                                    <label><input type="text" class="regular-text code" name="tips_content_mobile" value="' . (isset($option['tips_status']) ? $option['tips_content_mobile'] : '') . '" /></label>
-                                    <br />
-                                    <p class="description">如：建议在WIFI环境下播放，土豪请随意~</p>
-                                </li>
-                            </ul>
-                        </fieldset>
-                    </td>
-                </tr>';
-            echo '<tr valign="top">
-                    <th scope="row">YouTube 隐私增强模式</th>
-                    <td>
-                        <fieldset>
-                            <p>
-                                <label title="开启">
-                                    <input type="radio" name="youtube_nocookie" value="1" ' . (isset($option['youtube_nocookie']) && $option['youtube_nocookie'] == 1 ? 'checked="checked"' : '') . '/>
-                                    <span>开启（使用 youtube-nocookie.com）</span>
-                                </label>
-                            </p>
-                            <p>
-                                <label title="关闭">
-                                    <input type="radio" name="youtube_nocookie" value="0" ' . (!isset($option['youtube_nocookie']) || $option['youtube_nocookie'] != 1 ? 'checked="checked"' : '') . '/>
-                                    <span>关闭（默认，使用 www.youtube.com）</span>
-                                </label>
-                            </p>
-                            <p class="description">开启后，YouTube 嵌入使用 www.youtube-nocookie.com 域名，符合 GDPR 隐私要求</p>
-                        </fieldset>
-                    </td>
-                </tr>';
-                echo '<tr valign="top">
-                    <th scope="row">源站播放</th>
-                    <td>
-                        <fieldset>
-                            <p>
-                                <label title="开启">
-                                    <input type="radio" name="jump_play" value="1" ' . (isset($option['jump_play']) && $option['jump_play'] == 1 ? 'checked="checked"' : '') . '/>
-                                    <span>开启</span>
-                                </label>
-                            </p>
-                            <p>
-                                <label title="关闭">
-                                    <input type="radio" name="jump_play" value="0" ' . (!isset($option['jump_play']) || $option['jump_play'] != 1 ? 'checked="checked"' : '') . '/>
-                                    <span>关闭（默认）</span>
-                                </label>
-                            </p>
-                            <p class="description">启用将跳转到源网站播放</p>
-                        </fieldset>
-                    </td>
-                </tr>';
-        echo '</table>
-            <p class="submit"><input type="submit" name="smartideo_submit" id="submit" class="button-primary" value="保存"></p>
-            </form>';
-        echo '<h2>意见反馈</h2>
-            <p>你的意见是Smartido成长的动力，欢迎给我们留言，或许你想要的功能下一个版本就会实现哦！</p>
-            <p>插件官方页面：<a href="https://7yper.com/3639" target="_blank">https://7yper.com/3639</a></p>
-            <p>微信公众号：Typer</p>
-        ';
+            $current = Typembed_Settings::normalize(array_merge($current, $changed), 'wordpress');
+            update_option('smartideo_option', $current);
+        }
+
+        echo '<div class="wrap"><h1>' . esc_html(Typembed_Messages::text('settings_title', null)) . '</h1>'
+            . '<form action="" method="post"><input type="hidden" name="smartideo_submit" value="1" />'
+            . '<input type="hidden" name="nonce" value="' . esc_attr(wp_create_nonce()) . '" />'
+            . '<table class="form-table" role="presentation"><tbody>';
+        foreach ($fields as $key => $field) {
+            list($label, , $choices, $description) = $field;
+            $id = 'typembed-' . $key;
+            $heading = $key === 'source_providers'
+                ? esc_html($label)
+                : '<label for="' . esc_attr($id) . '">' . esc_html($label) . '</label>';
+            echo '<tr><th scope="row">' . $heading . '</th><td>';
+            if ($key === 'source_providers') {
+                echo '<fieldset><legend class="screen-reader-text">' . esc_html($label) . '</legend>'
+                    . '<input type="hidden" name="source_providers_present" value="1" />';
+                foreach ($choices as $provider => $choice) {
+                    echo '<label style="display:inline-flex;align-items:center;white-space:nowrap"><input type="checkbox" name="source_providers[]" value="' . esc_attr($provider) . '"'
+                        . checked(in_array((string) $provider, $current[$key], true), true, false) . ' />'
+                        . esc_html($choice) . '</label><br />';
+                }
+                echo '</fieldset>';
+            } elseif ($choices === null) {
+                echo '<input type="text" class="regular-text" id="' . esc_attr($id)
+                    . '" name="' . esc_attr($key) . '" value="' . esc_attr($current[$key]) . '" />';
+            } else {
+                echo '<select id="' . esc_attr($id) . '" name="' . esc_attr($key) . '">';
+                foreach ($choices as $value => $choice) {
+                    echo '<option value="' . esc_attr($value) . '"'
+                        . selected($current[$key], (string) $value, false) . '>' . esc_html($choice) . '</option>';
+                }
+                echo '</select>';
+            }
+            echo '<p class="description">' . esc_html($description) . '</p></td></tr>';
+        }
+        echo '</tbody></table><p class="submit"><input type="submit" value="'
+            . esc_attr(Typembed_Messages::text('save', null)) . '"'
+            . ' class="button button-primary" /></p></form></div>';
     }
 }

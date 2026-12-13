@@ -1,0 +1,20 @@
+{
+  "apiVersion": 3,
+  "name": "typembed/media",
+  "title": "Typembed",
+  "description": "Embed a video or audio link with Typembed.",
+  "category": "embed",
+  "icon": "format-video",
+  "textdomain": "smartideo",
+  "attributes": {
+    "url": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false
+  },
+  "editorScript": "typembed-media-editor",
+  "editorStyle": "file:./editor.css"
+}

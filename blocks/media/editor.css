@@ -1,0 +1,52 @@
+.components-placeholder.typembed-editor-panel {
+    gap: 8px;
+    padding: 12px;
+    text-align: start;
+}
+
+.typembed-editor-panel > .components-placeholder__label,
+.typembed-editor-heading,
+.typembed-editor-fields {
+    width: 100%;
+}
+
+.typembed-editor-heading,
+.typembed-editor-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    min-width: 0;
+}
+
+.typembed-editor-heading {
+    justify-content: space-between;
+}
+
+.typembed-editor-status {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    color: #50575e;
+    font-weight: 400;
+}
+
+.typembed-editor-status .components-spinner {
+    margin: 0;
+}
+
+.typembed-editor-fields .typembed-editor-url {
+    flex: 1 1 16rem;
+    min-width: 0;
+}
+
+.typembed-editor-panel .typembed-editor-fields .typembed-editor-toggle {
+    margin-inline-start: auto;
+    width: auto;
+    white-space: nowrap;
+}
+
+.typembed-editor-preview {
+    margin-block-start: 10px;
+}

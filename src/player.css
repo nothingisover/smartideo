@@ -1,0 +1,185 @@
+.typembed-wrap {
+    width: var(--typembed-width, 100%);
+    max-width: 100%;
+    margin: 0 auto;
+    text-align: center;
+}
+.typembed-wrap > .typembed-player {
+    position: relative;
+    width: 100%;
+    height: var(--typembed-height, 500px);
+    aspect-ratio: 16/9;
+    overflow: hidden;
+    background: transparent;
+    line-height: 0;
+}
+.typembed-wrap > .typembed-player > iframe {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    margin: 0;
+    padding: 0;
+}
+.typembed-wrap.typembed-responsive > .typembed-player {
+    height: auto;
+    aspect-ratio: var(--typembed-ratio, 16/9);
+}
+.typembed-wrap.typembed-portrait { max-width: var(--typembed-portrait-width); }
+.typembed-wrap.typembed-portrait > .typembed-player { height: var(--typembed-portrait-height); }
+.typembed-wrap.typembed-source-mode > .typembed-player {
+    border-radius: 12px;
+    background: #333;
+}
+.typembed-wrap.typembed-twitch { container-type: inline-size; }
+.typembed-twitch > .typembed-player { min-height: 300px; }
+.typembed-twitch .typembed-source { display: none; }
+@container (width < 400px) {
+    .typembed-twitch > .typembed-player { height: auto; min-height: 0; }
+    .typembed-twitch > .typembed-player > iframe { display: none; }
+    .typembed-twitch .typembed-source { display: grid; }
+}
+.typembed-source {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 12px;
+    border-radius: inherit;
+    background: radial-gradient(ellipse at 50% 40%, #2a3b56, #182331 55%, #10151e);
+    box-shadow: inset 0 0 0 1px #ffffff18;
+    text-decoration: none;
+}
+.typembed-source-button {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    max-width: 100%;
+    padding: .75rem 1.1rem;
+    border-radius: 999px;
+    background: #f3f7ff;
+    color: #172435;
+    font-size: .9375rem;
+    font-weight: 600;
+    line-height: 1.5;
+    box-shadow: 0 4px 18px #0b122855;
+    transition: background-color .15s ease, transform .15s ease;
+}
+.typembed-source:hover,
+.typembed-source:focus-visible { text-decoration: none; }
+.typembed-source:hover .typembed-source-button {
+    background: #dceaff;
+    transform: translateY(-2px);
+}
+.typembed-source:focus-visible {
+    outline: 2px solid #9fd0ff;
+    outline-offset: -4px;
+}
+.typembed-source-button > .typembed-play-button {
+    width: 0;
+    height: 0;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 10px solid currentColor;
+}
+.typembed-wrap.typembed-music.typembed-source-mode { max-width: min(100%, 640px); }
+.typembed-wrap.typembed-music.typembed-source-mode > .typembed-player {
+    height: auto;
+    min-height: var(--typembed-height);
+    aspect-ratio: auto;
+}
+.typembed-music .typembed-source {
+    position: static;
+    box-sizing: border-box;
+    min-height: inherit;
+    place-items: center start;
+    padding: 8px clamp(10px, 4%, 20px);
+    background: linear-gradient(105deg, #233f3b, #152929 62%, #111c24);
+}
+.typembed-music .typembed-source .typembed-source-button {
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: #f3f9f8;
+    gap: clamp(8px, 3vw, 14px);
+    text-align: start;
+    transform: none;
+}
+.typembed-music .typembed-play-button {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    flex: 0 0 42px;
+    height: 42px;
+    width: 42px;
+    border: 0;
+    border-radius: 50%;
+    color: #14332f;
+    background: #d8f4e8;
+}
+.typembed-music .typembed-play-button::before {
+    content: "";
+    border-block: 6px solid transparent;
+    border-left: 9px solid currentColor;
+    margin-left: 2px;
+}
+.typembed-music .typembed-source:hover .typembed-play-button,
+.typembed-music .typembed-source:focus-visible .typembed-play-button { background: #fff; }
+.typembed-source-copy {
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+.typembed-source-copy > span {
+    color: #c1dbd6;
+    font-size: .8125rem;
+    font-weight: 400;
+}
+@media (prefers-reduced-motion: reduce) {
+    .typembed-source-button { transition: none; }
+    .typembed-source:hover .typembed-source-button { transform: none; }
+}
+.typembed-wrap > .typembed-tips > a {
+    display: block;
+    padding: .3em .6em;
+    background: transparent;
+    color: #333;
+    font-size: .5em;
+    line-height: 1.5;
+    text-decoration: none;
+}
+.typembed-wrap.typembed-source-mode > .typembed-tips > a {
+    padding-block-start: 0;
+}
+.typembed-wrap > .typembed-tips > a:hover,
+.typembed-wrap > .typembed-tips > a:focus-visible { text-decoration: underline; }
+.typembed-wrap > .typembed-tips > .typembed-tip-mobile { display: none; }
+@media (max-width: 768px) {
+    .typembed-wrap { width: var(--typembed-mobile-width, 100%); }
+    .typembed-wrap > .typembed-player { height: var(--typembed-mobile-height, 400px); }
+    .typembed-wrap.typembed-responsive > .typembed-player { height: auto; }
+    .typembed-wrap.typembed-custom-ratio > .typembed-player { max-height: var(--typembed-mobile-height); }
+    .typembed-wrap.typembed-portrait > .typembed-player { height: var(--typembed-portrait-height); }
+    .typembed-wrap.typembed-music.typembed-source-mode > .typembed-player { min-height: var(--typembed-mobile-height); }
+    .typembed-wrap > .typembed-tips > .typembed-tip-desktop { display: none; }
+    .typembed-wrap > .typembed-tips > .typembed-tip-mobile { display: block; }
+}
+@supports (width: 1cqw) and (transform: scale(tan(atan2(1px, 1px)))) {
+    .typembed-wrap.typembed-portrait > .typembed-player {
+        container-type: inline-size;
+        aspect-ratio: var(--typembed-portrait-ratio);
+        height: auto;
+    }
+    .typembed-wrap.typembed-portrait > .typembed-player > iframe {
+        width: var(--typembed-portrait-width);
+        height: var(--typembed-portrait-height);
+        transform-origin: top left;
+        transform: scale(tan(atan2(100cqw, var(--typembed-portrait-width))));
+    }
+}
